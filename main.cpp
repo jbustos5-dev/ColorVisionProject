@@ -1,245 +1,239 @@
 #include <iostream>
 #include <string>
+#include <vector>
+#include <fstream>
+
 using namespace std;
 
-int main()
-{
- // first decision for color site.
- int Original = 1; // True represents the original color palette as seen by individuals with standard, trichromatic vision.
- int Prot = 2; // is short for Protanopia, a type of red-green color blindness caused by the complete absence of red retinal photoreceptors.
- int Deut = 3; // misheard or autocorrected as Daughter stands for Deuteranopia, a form of red-green color blindness where green photoreceptors are absent.
- int Tryt = 4; // commonly misspelled variant of Trit stands for Tritanopia, a rare form of color blindness affecting the ability to distinguish blue and yellow hues.
+// Function prototypes
+string getVisionName(int visionType);
+string getColorAppearance(int colorChoice, int visionType);
+bool isHardToTellApart(int visionType, int firstColor, int secondColor);
+void saveComparison(string visionName, string firstColorName, string secondColorName, bool difficult,int& comparisonsSaved);
 
- // Color
- int Red = 1; //#FF0000
- int Blue = 2; //#0000FF 
- int Green = 3; //#008000  
- int Yellow = 4; //#FFFF00  
- int Orange = 5; //#FFA500 
- int Purple = 6; //#9D00FF 
- 
+int main() {
+    vector<string> colorNames = {
+        "Red", "Blue", "Green", "Yellow", "Orange", "Purple"
+        // Color Red:#FF0000, //Blue:#0000FF, //Green:#008000, //Yellow:#FFFF00, //Orange:#FFA500, //Purple:#9D00FF 
+    };
 
- // if or else if (PlayerDecision == ____){
- int PlayerDecision = 0;
- //}
+    int playerDecision = 0;
+    int firstColor = 0;
+    int secondColor = 0;
+    int comparisonsSaved = 0;
+    char differentResponse = 'N'; 
 
- // switch (______){
- int ColorOriginal = 0;
- int ColorProt = 0;
- int ColorDeut = 0;
- int ColorTryt = 0;
- //{
+    do {
+        do {
+            //Pic of the Color Vision Deficiency Palette 
+            cout << "Pic of the Color Vision Deficiency Palette " << endl;
+            cout << "1 = Original" << endl;
+            cout << "2 = Prot" << " (Protanopia) " << endl;
+            cout << "3 = Deut" << " (Deuteranopia) " << endl;
+            cout << "4 = Tryt" << " (Tritanopia) " << endl;
+            cout << "Input the number you chose: " << endl;
 
- //for the: do{}while (DifferentResponse == 'Y'); 
- char DifferentResponse = 0 ;
- 
-  do {
-    do {    
-         // This is what the user sees : cout << "____" << endl;
-         cout << "Color Vision Deficiency Palette: how the other person sees the color?" << endl;
-         cout << "1 = Original" << endl;
-         cout << "2 = Prot" << endl;
-         cout << "3 = Deut" << endl;
-         cout << "4 = Tryt" << endl;
-         cout << "Enter the Color Vision Deficiency of your choice: ";
-         cin >> PlayerDecision;
-         
-       } while (PlayerDecision >= 5 || PlayerDecision <= 0 ); // or = || reminder .
+            if (!(cin >> playerDecision)) {
+                cin.clear(); // Clears the input error
+                cin.ignore(1000, '\n');// Removes invalid input
+                playerDecision = 0; // Marks the choice as invalid
+            }
+        } while (playerDecision < 1 || playerDecision > 4);
 
-           // Reminder fill in the blanks for Original:"What they see is Prot color is ___ and Deut color is ___ and Tryt color is ___ " << endl;
-        if (PlayerDecision == Original){
-          do{
-             cout << "Pick a Color!" << endl;
-             cout << "1 = Red" << endl;
-             cout << "2 = Blue" << endl;
-             cout << "3 = Green" << endl;
-             cout << "4 = Yellow" << endl;
-             cout << "5 = Orange" << endl;
-             cout << "6 = Purple" << endl;
+        //First Option
+        do {
+            cout << " " << endl; // I added this code to making more visually pleasing when you run 
+            cout << "Pick your first color!" << endl;
+            for (int i = 0; i < static_cast<int>(colorNames.size()); i++) {
+                cout << i + 1 << " = " << colorNames[i] << endl;
+            }
+            cout << "Enter the Color of your choice by entering the number: " << endl;
 
-             cout << "Enter the Color of your choice: ";
-             cin >> ColorOriginal;
-            } while (ColorOriginal >= 7 or ColorOriginal <= 0 );
+            if (!(cin >> firstColor)) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                firstColor = 0;
+            }
+        } while (firstColor < 1 || firstColor > 6);
 
-                switch (ColorOriginal){
-                case 1:
-                 cout << "What they see is Prot color is light brown and Deut color is brown and Tryt color is light red." << endl;
-                 break;
+        //Second Option 
+        do {
+            cout << " " << endl;
+            cout << "Pick your second color!" << endl;
+            for (int i = 0; i < static_cast<int>(colorNames.size()); i++) {
+                cout << i + 1 << " = " << colorNames[i] << endl;
+            }
+            cout << "Enter the Color of your choice by entering the number : " << endl;
 
-                 case 2:
-                 cout << "What they see is Prot color is darker blue and Deut color is darker blue and Tryt color is greenish gray fusion."<< endl ;
-                 break;
+            if (!(cin >> secondColor)) {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                secondColor = 0;
+            }
+        } while (secondColor < 1 || secondColor > 6);
 
-                 case 3:
-                 cout << "What they see is Prot color is Grey Broen and Deut color is Brown and Tryt color is Dark Teal." << endl;
-                 break;
+        // Display color descriptions based for First color,Second color 
+        cout << " " << endl; 
+        cout << "You selected " << getVisionName(playerDecision) << "." << "This is what they see." << endl;
 
-                 case 4:
-                 cout << "What they see is Prot color is Bossy Glossy and Deut color is Bossy Glossy and Tryt color is Very light pink." << endl;
-                 break;
-
-                 case 5: 
-                 cout << "What they see is Prot color is warm, medium-light shade of yellow-orange and Deut color is Slightly dark orange and Tryt color is Light Pink." << endl;
-                 break;
-
-                 case 6:
-                 cout << "What they see is Prot color is slightly darkest blue and Deut color is slightly darkest blue and Tryt color is Brown." << endl;
-                 break;
-
-                 default:
-                 cout << "Invalid entry" << endl;
-                 break;  
-                }
-        }
-        //Reminder fill in the blanks for Prot:"What they see is Original color is ___ and Deut color is ___ and Tryt color is ___ " << endl;
-        else if (PlayerDecision == Prot){
-          do{
-             cout << "Pick a Color!" << endl;
-             cout << "1 = Red" << endl;
-             cout << "2 = Blue" << endl;
-             cout << "3 = Green" << endl;
-             cout << "4 = Yellow" << endl;
-             cout << "5 = Orange" << endl;
-             cout << "6 = Purple" << endl;
-             cout << "Enter the Color of your choice: ";
-             cin >> ColorProt;
-            } while (ColorProt >= 7 or ColorProt <= 0 );
-
-                switch (ColorProt){
-                 case 1:
-                 cout << "What they see is Original color is Red and Deut color is brown and Tryt color is light red." << endl;
-                 break;
-
-                 case 2:
-                 cout << "What they see is Original color is Blue and Deut color is darker blue and Tryt color is greenish gray fusion."<< endl ;
-                 break;
-
-                 case 3:
-                 cout << "What they see is Original color is Green and Deut color is Brown and Tryt color is Dark Teal." << endl;
-                 break;
-
-                 case 4:
-                 cout << "What they see is Original color is Yellow and Deut color is Bossy Glossy and Tryt color is Very light pink." << endl;
-                 break;
-
-                 case 5:
-                 cout << "What they see is Original color is Orange and Deut color is Slightly dark orange and Tryt color is Light Pink." << endl;
-                 break;
-
-                 case 6:
-                 cout << "What they see is Original color is Purple and Deut color is slightly darkest blue and Tryt color is Brown." << endl;
-                 break;
-
-                 default:
-                 cout << "Invalid entry" << endl;
-                 break;
-                }
-        }
-        //Reminder fill in the blanks for Deut:"What they see is Original color is ___ and Prot color is ___ and Tryt color is ___ " << endl;
-        else if (PlayerDecision == Deut){
-          do{
-             cout << "Pick a Color!" << endl;
-             cout << "1 = Red" << endl;
-             cout << "2 = Blue" << endl;
-             cout << "3 = Green" << endl;
-             cout << "4 = Yellow" << endl;
-             cout << "5 = Orange" << endl;
-             cout << "6 = Purple" << endl;
-             cout << "Enter the Color of your choice: ";
-             cin >> ColorDeut;
-            } while (ColorDeut >= 7 or ColorDeut <= 0 );
-
-                switch (ColorDeut){
-                 case 1:
-                 cout << "What they see is Original color is Red and Prot color is light brown and Tryt color is light red." << endl;
-                 break;
-
-                 case 2:
-                 cout << "What they see is Original color is Blue and Prot color is darker blue and Tryt color is greenish gray fusion."<< endl ;
-                 break;
-
-                 case 3:
-                 cout << "What they see is Original color is Green and Prot color is Grey Broen and Tryt color is Dark Teal." << endl;
-                 break;
-
-                 case 4:
-                 cout << "What they see is Original color is Yellow and Prot color is Bossy Glossy  and Tryt color is Very light pink." << endl;
-                 break;
-
-                 case 5: 
-                 cout << "What they see is Original color is Orange and Prot color is warm, medium-light shade of yellow-orange and Tryt color is Light Pink." << endl;
-                 break;
-
-                 case 6:
-                 cout << "What they see is Original color is Purple and Prot color is slightly darkest blue and Tryt color is Brown." << endl;
-                 break;
-
-                 default:
-                 cout << "Invalid entry" << endl;
-                 break;
-                }
-        }
-
-        //Reminder fill in the blanks for Tryt:"What they see is Original color is ___ and Prot color is ___ and Deut color is ___ " << endl;
-        else if (PlayerDecision == Tryt){
-          do{
-             cout << "Pick a Color!" << endl;
-             cout << "1 = Red" << endl;
-             cout << "2 = Blue" << endl;
-             cout << "3 = Green" << endl;
-             cout << "4 = Yellow" << endl;
-             cout << "5 = Orange" << endl;
-             cout << "6 = Purple" << endl;
-             cout << "Enter the Color of your choice: ";
-             cin >> ColorTryt;
-            } while (ColorTryt >= 7 || ColorTryt <= 0 ); 
-
-
-                switch (ColorTryt){
-                 case 1:
-                 cout << "What they see is Original color is Red and Prot color is light brown and Deut color is brown color." << endl;
-                 break;
-
-                 case 2:
-                 cout << "What they see is Original color is Blue and Prot color is darker blue and Deut color is greenish gray fusion."<< endl ;
-                 break;
-
-                 case 3:
-                 cout << "What they see is Original color is Green and Prot color is Grey Broen and Deut color is Brown." << endl;
-                 break;
-
-                 case 4:
-                 cout << "What they see is Original color is Yellow and Prot color is Bossy Glossy  and Deut color is Bossy Glossy." << endl;
-                 break; 
-
-                 case 5: 
-                 cout << "What they see is Original color is Orange and Prot color is warm, medium-light shade of yellow-orange and Deut color is Slightly dark orange." << endl;
-                 break;
-
-                 case 6: 
-                 cout << "What they see is Original color is Purple and Prot color is slightly darkest blue and Deut color is slightly darkest blue." << endl;
-                 break;
-
-                 default:
-                 cout << "Invalid entry" << endl;
-                 break;
-                }
-        }
-            do {
-                cout << "Would you like to pick a different option of seeing color? (y)es or (n)o " << endl;
-                cin >> DifferentResponse;
-
-                if (DifferentResponse >= 'a' && DifferentResponse <= 'z') {
-                    DifferentResponse = DifferentResponse - 'a' + 'A';
-                }
-
-                if (DifferentResponse != 'Y' && DifferentResponse != 'N') {
-                    cout << "Please choose y or n" << endl;
-                }
+        //First 
+        cout << " " << endl; 
+        cout << "First color: " << colorNames[firstColor - 1] << endl;
+        cout << "Original: " << getColorAppearance(firstColor, 1) << endl;
+        cout << "Prot: " << getColorAppearance(firstColor, 2) << endl;
+        cout << "Deut: " << getColorAppearance(firstColor, 3) << endl;
+        cout << "Tryt: " << getColorAppearance(firstColor, 4) << endl;
         
-               } while (DifferentResponse != 'Y' && DifferentResponse != 'N');
+        //Second 
+        cout << " " << endl;
+        cout << "Second color: " << colorNames[secondColor - 1] << endl;
+        cout << "Original: " << getColorAppearance(secondColor, 1) << endl;
+        cout << "Prot: " << getColorAppearance(secondColor, 2) << endl;
+        cout << "Deut: " << getColorAppearance(secondColor, 3) << endl;
+        cout << "Tryt: " << getColorAppearance(secondColor, 4) << endl;
+      
 
-    } while (DifferentResponse == 'Y');
-  
- return 0;
+        // Pass choices by value; bool returns true or false.
+        bool difficult = isHardToTellApart(playerDecision, firstColor, secondColor);
+
+        cout << " " << endl;
+        cout << "Color comparison result: " << endl;
+        if (difficult == true) {
+            cout << "These colors may be difficult to distinguish." << endl;
+            cout << "Tip: Add labels or patterns so color is not the only clue." << endl;
+        }
+        else {
+            cout << "This combination is not flagged by the current rules." << endl;
+        }
+        cout << "These are sample rules, not a verified accessibility test." << endl;
+
+        // Save the result and update comparisonsSaved by reference.
+        saveComparison(getVisionName(playerDecision),colorNames[firstColor - 1],colorNames[secondColor - 1],difficult, comparisonsSaved);
+
+        cout << " " << endl;
+        
+        do {
+            cout << "Would you like to pick a different option of seeing color? (y)es or (n)o: ";
+            cin >> differentResponse;
+
+            if (differentResponse >= 'a' && differentResponse <= 'z') {
+                differentResponse = differentResponse - 'a' + 'A';
+            }
+
+            if (differentResponse != 'Y' && differentResponse != 'N') {
+                cout << "Please choose y or n" << endl;
+            }
+        } while (differentResponse != 'Y' && differentResponse != 'N');
+
+        cout << endl;
+    } while (differentResponse == 'Y');
+
+    cout << "Total comparisons saved: " << comparisonsSaved << endl;
+    return 0;
 }
+
+// Return type: string. The vision type is passed by value.
+string getVisionName(int visionType) {
+    switch (visionType) {
+        case 1:
+            return "Original";
+            
+        case 2:
+            return "Protanopia";
+
+        case 3:
+            return "Deuteranopia";
+
+        case 4:
+            return "Tritanopia";
+
+        default:
+            return "Unknown";
+    }
+}
+
+string getColorAppearance(int colorChoice, int visionType) {
+    vector<string> originalColors = {
+        "Red", "Blue", "Green", "Yellow", "Orange", "Purple" 
+    };
+    vector<string> protColors = {
+        "light brown", "darker blue", "Grey Broen", "Bossy Glossy", "warm, medium-light shade of yellow-orange", "slightly darkest blue" 
+    };
+    vector<string> deutColors = {
+        "brown", "darker blue", "Brown", "Bossy Glossy","Slightly dark orange", "slightly darkest blue"
+    };
+    vector<string> trytColors = {
+        "light red", "greenish gray fusion", "Dark Teal", "Very light pink","Light Pink", "Brown" 
+    };
+
+    // User choices start at 1; vector indexes start at 0.
+    if (colorChoice < 1 || colorChoice > 6) {
+        return "Invalid color";
+    }
+    if (visionType == 1) {
+        return originalColors[colorChoice - 1];
+    }
+    else if (visionType == 2) {
+        return protColors[colorChoice - 1];
+    }
+    else if (visionType == 3) {
+        return deutColors[colorChoice - 1];
+    }
+    else if (visionType == 4) {
+        return trytColors[colorChoice - 1];
+    }
+
+    return "Invalid vision type";
+}
+
+// Return type: bool. All three int parameters are passed by value.
+bool isHardToTellApart(int visionType, int firstColor, int secondColor) {
+    if (firstColor == secondColor) {
+        return true;
+    }
+
+    bool redAndGreen = (firstColor == 1 && secondColor == 3) || (firstColor == 3 && secondColor == 1);
+    bool blueAndPurple = (firstColor == 2 && secondColor == 6) ||  (firstColor == 6 && secondColor == 2);
+    bool yellowAndOrange = (firstColor == 4 && secondColor == 5) ||  (firstColor == 5 && secondColor == 4);
+
+    if (visionType == 2 || visionType == 3) {
+        if (redAndGreen || blueAndPurple) {
+            return true;
+        }
+    }
+    else if (visionType == 4) {
+        if (yellowAndOrange) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// 111  Save the result and update comparisonsSaved by reference.
+void saveComparison(string visionName, string firstColorName, string secondColorName, bool difficult,int& comparisonsSaved) {
+    fstream file;
+    file.open("colorPairs.txt", ios::out | ios::app);
+
+    if (file.is_open()) {
+        file << "Vision type: " << visionName << endl;
+        file << "Colors: " << firstColorName << " and " << secondColorName << endl;
+
+        if (difficult == true) {
+            file << "Result: May be difficult to distinguish" << endl;
+        }
+        else {
+            file << "Result: Not flagged by current rules" << endl;
+        }
+
+        file.close();
+        file << endl;
+        comparisonsSaved++;
+        cout << "Comparison saved to colorPairs.txt" << endl;
+    }
+
+    else {
+        cout << "Could not save the comparison." << endl;
+    }
+}
+
