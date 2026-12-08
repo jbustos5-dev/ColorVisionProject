@@ -1,239 +1,198 @@
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
-#include <fstream>
+#include "colorPalette.h"
 
 using namespace std;
 
-// Function prototypes
-string getVisionName(int visionType);
-string getColorAppearance(int colorChoice, int visionType);
-bool isHardToTellApart(int visionType, int firstColor, int secondColor);
-void saveComparison(string visionName, string firstColorName, string secondColorName, bool difficult,int& comparisonsSaved);
+// Function 
+int getNumber(string prompt, int minimum, int maximum);
+bool askAgain();
+void displayComparison(const ColorPalette& palette, int firstColor, int secondColor);
+void saveComparison(const ColorPalette& palette, int firstColor, int secondColor, int& comparisonsSaved);
 
 int main() {
-    vector<string> colorNames = {
-        "Red", "Blue", "Green", "Yellow", "Orange", "Purple"
-        // Color Red:#FF0000, //Blue:#0000FF, //Green:#008000, //Yellow:#FFFF00, //Orange:#FFA500, //Purple:#9D00FF 
-    };
+  ColorPalette palette;
+  int comparisonsSaved = 0;
+  bool inputEnded = false;
 
-    int playerDecision = 0;
-    int firstColor = 0;
-    int secondColor = 0;
-    int comparisonsSaved = 0;
-    char differentResponse = 'N'; 
+  cout << "These are sample rules, not a verified accessibility test." << endl;
 
-    do {
-        do {
-            //Pic of the Color Vision Deficiency Palette 
-            cout << "Pic of the Color Vision Deficiency Palette " << endl;
-            cout << "1 = Original" << endl;
-            cout << "2 = Prot" << " (Protanopia) " << endl;
-            cout << "3 = Deut" << " (Deuteranopia) " << endl;
-            cout << "4 = Tryt" << " (Tritanopia) " << endl;
-            cout << "Input the number you chose: " << endl;
+ do {
+  cout << "Choose a vision type:" << endl;
+  cout << "1 = Original" << endl;
+  cout << "2 = Protanopia (Definition:type of red-green color vision deficiency)" << endl;
+  cout << "3 = Deuteranopia(Definition:type of red-green color vision deficiency )" << endl;
+  cout << "4 = Tritanopia (Definition:rare type of blue-yellow color vision deficiency)" << endl;
 
-            if (!(cin >> playerDecision)) {
-                cin.clear(); // Clears the input error
-                cin.ignore(1000, '\n');// Removes invalid input
-                playerDecision = 0; // Marks the choice as invalid
-            }
-        } while (playerDecision < 1 || playerDecision > 4);
+  int visionChoice = getNumber("Enter your choice: ", 1, 4);
+  if (visionChoice == -1) {
+    break;
+  }
 
-        //First Option
-        do {
-            cout << " " << endl; // I added this code to making more visually pleasing when you run 
-            cout << "Pick your first color!" << endl;
-            for (int i = 0; i < static_cast<int>(colorNames.size()); i++) {
-                cout << i + 1 << " = " << colorNames[i] << endl;
-            }
-            cout << "Enter the Color of your choice by entering the number: " << endl;
+  if (!palette.setVisionType(visionChoice)) {
+   cout << "Could not select that vision type." << endl;
+   continue;
+  }
+  
+  cout << " " << endl; // I added this code to making more visually pleasing when you run 
 
-            if (!(cin >> firstColor)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                firstColor = 0;
-            }
-        } while (firstColor < 1 || firstColor > 6);
+  cout << "Choose two colors:" << endl;
 
-        //Second Option 
-        do {
-            cout << " " << endl;
-            cout << "Pick your second color!" << endl;
-            for (int i = 0; i < static_cast<int>(colorNames.size()); i++) {
-                cout << i + 1 << " = " << colorNames[i] << endl;
-            }
-            cout << "Enter the Color of your choice by entering the number : " << endl;
+  for (int i = 1; i <= palette.getColorCount(); i++) {
+    cout << i << " = " << palette.getColorName(i) << endl;
+  }
 
-            if (!(cin >> secondColor)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                secondColor = 0;
-            }
-        } while (secondColor < 1 || secondColor > 6);
+  int firstColor = getNumber("First color number: ", 1, palette.getColorCount());
+  if (firstColor == -1) {
+    break;
+  }
 
-        // Display color descriptions based for First color,Second color 
-        cout << " " << endl; 
-        cout << "You selected " << getVisionName(playerDecision) << "." << "This is what they see." << endl;
+  int secondColor = getNumber("Second color number: ", 1, palette.getColorCount());
+  if (secondColor == -1) {
+    break;
+  }
+  
+  cout << " " << endl;
 
-        //First 
-        cout << " " << endl; 
-        cout << "First color: " << colorNames[firstColor - 1] << endl;
-        cout << "Original: " << getColorAppearance(firstColor, 1) << endl;
-        cout << "Prot: " << getColorAppearance(firstColor, 2) << endl;
-        cout << "Deut: " << getColorAppearance(firstColor, 3) << endl;
-        cout << "Tryt: " << getColorAppearance(firstColor, 4) << endl;
-        
-        //Second 
-        cout << " " << endl;
-        cout << "Second color: " << colorNames[secondColor - 1] << endl;
-        cout << "Original: " << getColorAppearance(secondColor, 1) << endl;
-        cout << "Prot: " << getColorAppearance(secondColor, 2) << endl;
-        cout << "Deut: " << getColorAppearance(secondColor, 3) << endl;
-        cout << "Tryt: " << getColorAppearance(secondColor, 4) << endl;
-      
+  displayComparison(palette, firstColor, secondColor);
+  saveComparison(palette, firstColor, secondColor, comparisonsSaved);
+  
+  if (palette.isHardToTellApart(firstColor, secondColor)) {
+    vector<int> alternatives = palette.getAlternatives(firstColor);
 
-        // Pass choices by value; bool returns true or false.
-        bool difficult = isHardToTellApart(playerDecision, firstColor, secondColor);
+    cout << "Possible replacements for the second color:" << endl;
+    cout << "Each listed pair is not flagged by the current rules." << endl;
 
-        cout << " " << endl;
-        cout << "Color comparison result: " << endl;
-        if (difficult == true) {
-            cout << "These colors may be difficult to distinguish." << endl;
-            cout << "Tip: Add labels or patterns so color is not the only clue." << endl;
-        }
-        else {
-            cout << "This combination is not flagged by the current rules." << endl;
-        }
-        cout << "These are sample rules, not a verified accessibility test." << endl;
+    for (int color : alternatives) {
+     cout << color << " = " << palette.getColorName(color) << endl;
+    }
 
-        // Save the result and update comparisonsSaved by reference.
-        saveComparison(getVisionName(playerDecision),colorNames[firstColor - 1],colorNames[secondColor - 1],difficult, comparisonsSaved);
+    while (true) {
+      int replacement = getNumber( "Try a listed color number, or enter 0 to keep your pair: ",0, palette.getColorCount());
 
-        cout << " " << endl;
-        
-        do {
-            cout << "Would you like to pick a different option of seeing color? (y)es or (n)o: ";
-            cin >> differentResponse;
+      if (replacement == -1) {
+       inputEnded = true;
+       break;
+      }
+      else if (replacement == 0) {
+       break;
+      }
+      else if (palette.isHardToTellApart(firstColor, replacement)) {
+        cout << "That pair is still flagged. Choose a listed color."<< endl;
+      }
+      else {
+        cout << "Comparison using your replacement:" << endl;
 
-            if (differentResponse >= 'a' && differentResponse <= 'z') {
-                differentResponse = differentResponse - 'a' + 'A';
-            }
+        displayComparison(palette, firstColor, replacement);
+        saveComparison(palette, firstColor, replacement, comparisonsSaved);
+        break;
+      }
+    }
+  }
 
-            if (differentResponse != 'Y' && differentResponse != 'N') {
-                cout << "Please choose y or n" << endl;
-            }
-        } while (differentResponse != 'Y' && differentResponse != 'N');
+  if (inputEnded) {
+   break;
+  }
+ } while (askAgain());
 
-        cout << endl;
-    } while (differentResponse == 'Y');
+ cout << "Total comparisons saved: " << comparisonsSaved << endl;
 
-    cout << "Total comparisons saved: " << comparisonsSaved << endl;
-    return 0;
+ cout << " " << endl;
+
+ return 0;
 }
 
-// Return type: string. The vision type is passed by value.
-string getVisionName(int visionType) {
-    switch (visionType) {
-        case 1:
-            return "Original";
-            
-        case 2:
-            return "Protanopia";
+// Passed by value: these parameters are local copies of the arguments.
+// Returns -1 if input ends; otherwise returns a validated menu number.
+int getNumber(string prompt, int minimum, int maximum) {
+    string line;
+    int choice = 0;
+    char extra = '\0';
 
-        case 3:
-            return "Deuteranopia";
-
-        case 4:
-            return "Tritanopia";
-
-        default:
-            return "Unknown";
+  while (true) {
+    cout << prompt;
+    if (!getline(cin, line)) {
+     return -1;
     }
+    // Check the entire line so entries such as 2abc or 1.5 are rejected.
+    istringstream input(line);
+    if ((input >> choice) && !(input >> extra) && choice >= minimum && choice <= maximum) {
+     return choice;
+    }
+
+   cout << "Please enter a whole number from " << minimum << " to " << maximum << "." << endl;
+  }
 }
 
-string getColorAppearance(int colorChoice, int visionType) {
-    vector<string> originalColors = {
-        "Red", "Blue", "Green", "Yellow", "Orange", "Purple" 
-    };
-    vector<string> protColors = {
-        "light brown", "darker blue", "Grey Broen", "Bossy Glossy", "warm, medium-light shade of yellow-orange", "slightly darkest blue" 
-    };
-    vector<string> deutColors = {
-        "brown", "darker blue", "Brown", "Bossy Glossy","Slightly dark orange", "slightly darkest blue"
-    };
-    vector<string> trytColors = {
-        "light red", "greenish gray fusion", "Dark Teal", "Very light pink","Light Pink", "Brown" 
-    };
+bool askAgain() {
+  string response;
 
-    // User choices start at 1; vector indexes start at 0.
-    if (colorChoice < 1 || colorChoice > 6) {
-        return "Invalid color";
-    }
-    if (visionType == 1) {
-        return originalColors[colorChoice - 1];
-    }
-    else if (visionType == 2) {
-        return protColors[colorChoice - 1];
-    }
-    else if (visionType == 3) {
-        return deutColors[colorChoice - 1];
-    }
-    else if (visionType == 4) {
-        return trytColors[colorChoice - 1];
+  while (true) {
+    cout << "\nWould you like another comparison? (y/n): ";
+
+    if (!getline(cin, response)) {
+       return false;
     }
 
-    return "Invalid vision type";
+    if (response == "y" || response == "Y") {
+      return true;
+    }
+    else if (response == "n" || response == "N") {
+     return false;
+    }
+
+    cout << "Please choose y or n." << endl;
+  }
 }
 
-// Return type: bool. All three int parameters are passed by value.
-bool isHardToTellApart(int visionType, int firstColor, int secondColor) {
-    if (firstColor == secondColor) {
-        return true;
-    }
+// const reference: reads the original object without copying or changing it.
+void displayComparison(const ColorPalette& palette, int firstColor, int secondColor) {
+  cout << "Vision type: " << palette.getVisionName() << endl;
+  cout << "Colors: " << palette.getColorName(firstColor) << " and " << palette.getColorName(secondColor) << endl;
 
-    bool redAndGreen = (firstColor == 1 && secondColor == 3) || (firstColor == 3 && secondColor == 1);
-    bool blueAndPurple = (firstColor == 2 && secondColor == 6) ||  (firstColor == 6 && secondColor == 2);
-    bool yellowAndOrange = (firstColor == 4 && secondColor == 5) ||  (firstColor == 5 && secondColor == 4);
+  if (palette.isHardToTellApart(firstColor, secondColor)) {
+   cout << "Result: These colors may be difficult to distinguish." << endl;
+  }
+ else {
+   cout << "Result: This pair is not flagged by the current rules." << endl;
+  }
 
-    if (visionType == 2 || visionType == 3) {
-        if (redAndGreen || blueAndPurple) {
-            return true;
-        }
-    }
-    else if (visionType == 4) {
-        if (yellowAndOrange) {
-            return true;
-        }
-    }
-
-    return false;
+  cout << "Design option: Label the first item A and the second item B,"<< endl;
+  cout << "or give them different patterns so color is not the only clue." << endl;
 }
 
-// 111  Save the result and update comparisonsSaved by reference.
-void saveComparison(string visionName, string firstColorName, string secondColorName, bool difficult,int& comparisonsSaved) {
-    fstream file;
-    file.open("colorPairs.txt", ios::out | ios::app);
+void saveComparison(const ColorPalette& palette, int firstColor, int secondColor, int& comparisonsSaved) {
+  fstream file;
+  file.open("colorPairs.txt", ios::out | ios::app);
 
-    if (file.is_open()) {
-        file << "Vision type: " << visionName << endl;
-        file << "Colors: " << firstColorName << " and " << secondColorName << endl;
+  if (!file.is_open()) {
+   cout << "Could not save the comparison." << endl;
+   return;
+  }
 
-        if (difficult == true) {
-            file << "Result: May be difficult to distinguish" << endl;
-        }
-        else {
-            file << "Result: Not flagged by current rules" << endl;
-        }
+  file << "Vision type: " << palette.getVisionName() << endl;
+  file << "Colors: " << palette.getColorName(firstColor) << " and " << palette.getColorName(secondColor) << endl;
 
-        file.close();
-        file << endl;
-        comparisonsSaved++;
-        cout << "Comparison saved to colorPairs.txt" << endl;
-    }
+  if (palette.isHardToTellApart(firstColor, secondColor)) {
+   file << "Result: May be difficult to distinguish" << endl;
+  }
+  else {
+    file << "Result: Not flagged by current rules" << endl;
+  }
 
-    else {
-        cout << "Could not save the comparison." << endl;
-    }
+ file << "Design option: Use labels A/B or different patterns." << endl;
+ file << "Sample rules only; not a verified accessibility test." << endl;
+ file << endl; 
+ file.close();
+
+  if (!file) {
+    cout << "Could not finish saving the comparison." << endl;
+    return;
+  }
+  
+  comparisonsSaved++;
+  cout << "Comparison saved to colorPairs.txt" << endl;
 }
-

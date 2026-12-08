@@ -1,0 +1,6 @@
+Vision type: Original
+Colors: Blue and Green
+Result: Not flagged by current rules
+Design option: Use labels A/B or different patterns.
+Sample rules only; not a verified accessibility test.
+
