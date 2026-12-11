@@ -8,18 +8,24 @@
 using namespace std;
 
 // Function 
+// Functions: Prototypes with int, bool, and void return types
 int getNumber(string prompt, int minimum, int maximum);
 bool askAgain();
 void displayComparison(const ColorPalette& palette, int firstColor, int secondColor);
 void saveComparison(const ColorPalette& palette, int firstColor, int secondColor, int& comparisonsSaved);
 
 int main() {
+// Classes: Creating a ColorPalette object
   ColorPalette palette;
+
+// Variables: Multiple variables and data types (int and bool)
   int comparisonsSaved = 0;
   bool inputEnded = false;
 
+// Console Output: Displays information using cout
   cout << "These are sample rules, not a verified accessibility test." << endl;
-
+ 
+// Iteration: Do-while loop
  do {
   cout << "Choose a vision type:" << endl;
   cout << "1 = Original" << endl;
@@ -27,6 +33,7 @@ int main() {
   cout << "3 = Deuteranopia(Definition:type of red-green color vision deficiency )" << endl;
   cout << "4 = Tritanopia (Definition:rare type of blue-yellow color vision deficiency)" << endl;
 
+ // Functions: Function call
   int visionChoice = getNumber("Enter your choice: ", 1, 4);
   if (visionChoice == -1) {
     break;
@@ -37,10 +44,12 @@ int main() {
    continue;
   }
   
-  cout << " " << endl; // I added this code to making more visually pleasing when you run 
+  // I added this code to making more visually pleasing when you run 
+  cout << " " << endl; 
 
   cout << "Choose two colors:" << endl;
 
+  // Functions: Function calls
   for (int i = 1; i <= palette.getColorCount(); i++) {
     cout << i << " = " << palette.getColorName(i) << endl;
   }
@@ -57,19 +66,22 @@ int main() {
   
   cout << " " << endl;
 
+  // Functions: Function calls
   displayComparison(palette, firstColor, secondColor);
   saveComparison(palette, firstColor, secondColor, comparisonsSaved);
   
   if (palette.isHardToTellApart(firstColor, secondColor)) {
     vector<int> alternatives = palette.getAlternatives(firstColor);
-
-    cout << "Possible replacements for the second color:" << endl;
+   // Arrays/Vectors: Vector of integers
+   cout << "Possible replacements for the second color:" << endl;
     cout << "Each listed pair is not flagged by the current rules." << endl;
 
+    // Iteration: Range-based for loop
     for (int color : alternatives) {
      cout << color << " = " << palette.getColorName(color) << endl;
     }
 
+   // Iteration: While loop
     while (true) {
       int replacement = getNumber( "Try a listed color number, or enter 0 to keep your pair: ",0, palette.getColorCount());
 
@@ -107,7 +119,10 @@ int main() {
 
 // Passed by value: these parameters are local copies of the arguments.
 // Returns -1 if input ends; otherwise returns a validated menu number.
+// Functions: Definition, pass-by-value, and int return type
+
 int getNumber(string prompt, int minimum, int maximum) {
+// Variables: String, int, and char data types
     string line;
     int choice = 0;
     char extra = '\0';
@@ -127,6 +142,7 @@ int getNumber(string prompt, int minimum, int maximum) {
   }
 }
 
+// Functions: Definition with bool return type
 bool askAgain() {
   string response;
 
@@ -149,6 +165,7 @@ bool askAgain() {
 }
 
 // const reference: reads the original object without copying or changing it.
+// Functions: Pass-by-const-reference and void return type
 void displayComparison(const ColorPalette& palette, int firstColor, int secondColor) {
   cout << "Vision type: " << palette.getVisionName() << endl;
   cout << "Colors: " << palette.getColorName(firstColor) << " and " << palette.getColorName(secondColor) << endl;
@@ -164,6 +181,7 @@ void displayComparison(const ColorPalette& palette, int firstColor, int secondCo
   cout << "or give them different patterns so color is not the only clue." << endl;
 }
 
+// Functions: Pass-by-reference allows comparisonsSaved to change
 void saveComparison(const ColorPalette& palette, int firstColor, int secondColor, int& comparisonsSaved) {
   fstream file;
   file.open("colorPairs.txt", ios::out | ios::app);
